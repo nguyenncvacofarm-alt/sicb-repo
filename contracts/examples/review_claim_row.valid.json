@@ -1,0 +1,15 @@
+{
+  "Claim_ID": "CLM_001",
+  "Brief_ID": "BRF_20261215_003",
+  "Claim_Text": "Claim mẫu",
+  "Claim_Type": "scientific_health",
+  "Risk_Level": "high",
+  "Current_Fact_Status": "unverified",
+  "Current_Policy_Status": "review_required",
+  "Evidence_Ref_1": "PMID:0000000",
+  "Evidence_Level_1": "RCT",
+  "Relevance_1": "direct",
+  "Proposed_Fact_Status": "supported",
+  "Proposed_Policy_Status": "passed",
+  "Reviewer_Note": "Ví dụ minh họa"
+}

@@ -1,0 +1,19 @@
+sources:
+  youtube_data_api:
+    enabled: false
+    tos_review_status: pending
+    collection_mode: official_api
+    quota_budget_per_day: null
+  google_trends:
+    enabled: false
+    tos_review_status: pending
+    collection_mode: api_or_manual_csv
+  review_hub_internal:
+    enabled: false
+    tos_review_status: approved
+    collection_mode: authorized_internal_export
+
+# Trường bắt buộc cho MỌI nguồn trước khi bật (khớp bảng `sources` ở Phụ lục D):
+#   provider, kind, data_scope, reliability_score (0..1, kèm rationale), tos_review_status = approved,
+#   retention_policy, refresh_interval, quota_limit, cost_model.
+# Ràng buộc DB: enabled=true chỉ hợp lệ khi tos_review_status='approved'.

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sicb-scene-v1.schema.json",
+  "title": "SICB Scene v1",
+  "type": "object",
+  "required": [
+    "Schema_Version",
+    "SICB_Job_ID",
+    "Video_ID",
+    "Pipeline_Target",
+    "Scene_No",
+    "Scene_Role",
+    "Asset_Type"
+  ],
+  "properties": {
+    "Schema_Version": {
+      "const": "1.0"
+    },
+    "SICB_Job_ID": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Video_ID": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Pipeline_Target": {
+      "enum": [
+        "review_hub",
+        "radar"
+      ]
+    },
+    "Scene_No": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "Scene_Role": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Asset_Type": {
+      "enum": [
+        "video",
+        "image"
+      ]
+    },
+    "Duration_Sec": {
+      "type": [
+        "integer",
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "Voiceover": {
+      "type": "string"
+    },
+    "Video_Prompt": {
+      "type": "string"
+    },
+    "Image_Prompt_1": {
+      "type": "string"
+    },
+    "Image_Prompt_2": {
+      "type": "string"
+    },
+    "On_Screen_Text": {
+      "type": "string"
+    },
+    "Character_Refs": {
+      "type": "string"
+    },
+    "Stat_Value": {
+      "type": "string"
+    },
+    "Stat_Label": {
+      "type": "string"
+    },
+    "Scene_Order": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    }
+  },
+  "additionalProperties": true
+}

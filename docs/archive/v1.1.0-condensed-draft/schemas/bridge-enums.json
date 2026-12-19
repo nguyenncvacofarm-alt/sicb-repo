@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.1",
+  "fact_verification_status": ["VERIFIED", "NOT_REQUIRED", "HUMAN_REVIEW", "PENDING", "FAILED"],
+  "policy_status": ["PASS", "HUMAN_REVIEW", "PENDING", "BLOCKED"],
+  "approval_status": ["PENDING", "APPROVED", "REJECTED", "CHANGES_REQUESTED"],
+  "adapter_dispatch_status": ["NOT_READY", "READY", "DISPATCHED", "FAILED"],
+  "renderer_status": ["PENDING", "PROCESSING", "RETRY", "WAITING_CREDITS", "SUCCESS", "FAILED"],
+  "dispatch_gate": {"fact_verification_status": ["VERIFIED", "NOT_REQUIRED"], "policy_status": ["PASS"], "approval_status": ["APPROVED"]}
+}

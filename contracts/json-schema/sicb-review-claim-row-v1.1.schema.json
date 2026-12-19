@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sicb-review-claim-row-v1.1.schema.json",
+  "title": "SICB_REVIEW_CLAIMS row v1.1",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Một hàng tab SICB_REVIEW_CLAIMS. Cột Proposed_* là đề xuất của người duyệt (mục 9.4): supported cần >=1 evidence direct; limited cần direct hoặc partial; conflicting/rejected cần Reviewer_Note (reason). Quy tắc ngoài một hàng (claim critical cần >=2 evidence độc lập; actor có tên) do SICB kiểm.",
+  "required": [
+    "Claim_ID",
+    "Brief_ID",
+    "Claim_Text",
+    "Claim_Type",
+    "Risk_Level",
+    "Current_Fact_Status",
+    "Current_Policy_Status"
+  ],
+  "properties": {
+    "Claim_ID": {
+      "type": "string"
+    },
+    "Brief_ID": {
+      "type": "string"
+    },
+    "Claim_Text": {
+      "type": "string"
+    },
+    "Claim_Type": {
+      "enum": [
+        "scientific_health",
+        "product_composition",
+        "certificate_compliance",
+        "statistic",
+        "legal_regulatory",
+        "platform_policy",
+        "experience_testimonial",
+        "opinion",
+        "financial_investment",
+        "market_data"
+      ]
+    },
+    "Risk_Level": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "Current_Fact_Status": {
+      "enum": [
+        "supported",
+        "limited",
+        "conflicting",
+        "unverified",
+        "rejected"
+      ]
+    },
+    "Current_Policy_Status": {
+      "enum": [
+        "passed",
+        "review_required",
+        "blocked"
+      ]
+    },
+    "Evidence_Ref_1": {
+      "type": "string"
+    },
+    "Evidence_Level_1": {
+      "type": "string"
+    },
+    "Relevance_1": {
+      "enum": [
+        "direct",
+        "partial",
+        "indirect",
+        "irrelevant"
+      ]
+    },
+    "Evidence_Ref_2": {
+      "type": "string"
+    },
+    "Evidence_Level_2": {
+      "type": "string"
+    },
+    "Relevance_2": {
+      "enum": [
+        "direct",
+        "partial",
+        "indirect",
+        "irrelevant"
+      ]
+    },
+    "Evidence_Ref_3": {
+      "type": "string"
+    },
+    "Evidence_Level_3": {
+      "type": "string"
+    },
+    "Relevance_3": {
+      "enum": [
+        "direct",
+        "partial",
+        "indirect",
+        "irrelevant"
+      ]
+    },
+    "Proposed_Fact_Status": {
+      "enum": [
+        "supported",
+        "limited",
+        "conflicting",
+        "unverified",
+        "rejected"
+      ]
+    },
+    "Proposed_Policy_Status": {
+      "enum": [
+        "passed",
+        "review_required",
+        "blocked"
+      ]
+    },
+    "Reviewer_Note": {
+      "type": "string"
+    },
+    "Request_Processed_At": {
+      "type": "string"
+    },
+    "SICB_Result": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "Proposed_Fact_Status"
+        ],
+        "properties": {
+          "Proposed_Fact_Status": {
+            "const": "supported"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "Evidence_Ref_1"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "Relevance_1"
+            ],
+            "properties": {
+              "Relevance_1": {
+                "enum": [
+                  "direct"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "Relevance_2"
+            ],
+            "properties": {
+              "Relevance_2": {
+                "enum": [
+                  "direct"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "Relevance_3"
+            ],
+            "properties": {
+              "Relevance_3": {
+                "enum": [
+                  "direct"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "Proposed_Fact_Status"
+        ],
+        "properties": {
+          "Proposed_Fact_Status": {
+            "const": "limited"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "Evidence_Ref_1"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "Relevance_1"
+            ],
+            "properties": {
+              "Relevance_1": {
+                "enum": [
+                  "direct",
+                  "partial"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "Relevance_2"
+            ],
+            "properties": {
+              "Relevance_2": {
+                "enum": [
+                  "direct",
+                  "partial"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "Relevance_3"
+            ],
+            "properties": {
+              "Relevance_3": {
+                "enum": [
+                  "direct",
+                  "partial"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "Proposed_Fact_Status"
+        ],
+        "properties": {
+          "Proposed_Fact_Status": {
+            "enum": [
+              "conflicting",
+              "rejected"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "Reviewer_Note"
+        ],
+        "properties": {
+          "Reviewer_Note": {
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
+}

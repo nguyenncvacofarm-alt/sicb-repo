@@ -1,0 +1,102 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "allowed": {
+      "type": "boolean"
+    },
+    "SICB_Job_ID": {
+      "type": "string"
+    },
+    "Video_ID": {
+      "type": "string"
+    },
+    "Pipeline_Target": {
+      "enum": [
+        "review_hub",
+        "vua_nam",
+        "radar"
+      ]
+    },
+    "Payload_Hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Payload_Version": {
+      "type": "string"
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "APPROVAL_MISSING_OR_NOT_APPROVED",
+          "CONFIDENCE_BELOW_THRESHOLD",
+          "FACT_STATUS_NOT_ALLOWED",
+          "POLICY_STATUS_NOT_PASS",
+          "SCENE_VALIDATION_NOT_PASS",
+          "JOB_OR_VIDEO_NOT_UNIQUE",
+          "TARGET_INVALID",
+          "CHANNEL_TARGET_MISMATCH",
+          "SCHEMA_VERSION_UNSUPPORTED",
+          "HASH_OR_SIGNATURE_MISMATCH",
+          "RENDERER_ROW_LOCKED",
+          "JOB_ALREADY_DISPATCHED"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "checked_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "allowed",
+    "SICB_Job_ID",
+    "Video_ID",
+    "Pipeline_Target",
+    "Payload_Version",
+    "reason_codes",
+    "checked_at"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sicb-dispatch-check-response-v1.1.schema.json",
+  "title": "dispatch-check response v1.1",
+  "description": "Phản hồi POST /api/v1/render-jobs/{id}/dispatch-check. Adapter fail-closed: lỗi mạng, timeout, hoặc phản hồi không qua schema này = KHÔNG dispatch.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "allowed": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_codes": {
+            "maxItems": 0
+          }
+        },
+        "required": [
+          "Payload_Hash"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "allowed": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_codes": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

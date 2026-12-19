@@ -1,0 +1,8 @@
+channel_id: vua_nam
+display_name: Vua Nấm
+role: primary_production_channel
+market: VN
+language: vi
+enabled: true
+approval_required: true
+pipeline_target: review_hub

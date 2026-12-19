@@ -1,0 +1,106 @@
+{
+  "snapshot_version": "1",
+  "generated_at": "2026-12-16",
+  "source_ref": "flowbridge-skills@016b341; flowbridge-policy-guard SKILL v3.13.1",
+  "channels": {
+    "vua_nam": {
+      "scene_count": 4,
+      "durations_sec": [
+        6,
+        8,
+        8,
+        6
+      ],
+      "role_order": [
+        "hook",
+        "mechanism",
+        "evidence",
+        "takeaway"
+      ],
+      "voiceover_words": {
+        "6": [
+          15,
+          18
+        ],
+        "8": [
+          21,
+          24
+        ]
+      }
+    },
+    "reviewhub": {
+      "scene_count": 5,
+      "durations_sec": [
+        4,
+        6,
+        6,
+        4,
+        4
+      ],
+      "role_order": [
+        "hook",
+        "product_intro",
+        "social_proof",
+        "price",
+        "cta"
+      ],
+      "voiceover_words": {
+        "4": [
+          11,
+          14
+        ],
+        "6": [
+          18,
+          21
+        ]
+      }
+    },
+    "radar": {
+      "scene_count": 8,
+      "role_order": [
+        "hook",
+        "context",
+        "data",
+        "mechanism",
+        "explain",
+        "impact",
+        "angle",
+        "takeaway"
+      ],
+      "voiceover_words": {
+        "hook": [
+          20,
+          32
+        ],
+        "context": [
+          26,
+          38
+        ],
+        "data": [
+          26,
+          38
+        ],
+        "mechanism": [
+          24,
+          36
+        ],
+        "explain": [
+          30,
+          42
+        ],
+        "impact": [
+          26,
+          38
+        ],
+        "angle": [
+          22,
+          34
+        ],
+        "takeaway": [
+          24,
+          36
+        ]
+      }
+    }
+  }
+}

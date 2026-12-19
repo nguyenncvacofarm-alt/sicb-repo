@@ -1,0 +1,14 @@
+sources:
+  youtube_data_api:
+    enabled: false
+    tos_review_status: pending
+    collection_mode: official_api
+    quota_budget_per_day: null
+  google_trends:
+    enabled: false
+    tos_review_status: pending
+    collection_mode: api_or_manual_csv
+  review_hub_internal:
+    enabled: false
+    tos_review_status: approved
+    collection_mode: authorized_internal_export

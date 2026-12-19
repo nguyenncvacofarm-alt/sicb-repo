@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sicb-event-v1.1.schema.json",
+  "title": "SICB Event v1.1 (append-only)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "Event_ID",
+    "SICB_Job_ID",
+    "Video_ID",
+    "Pipeline_Target",
+    "Event_Type",
+    "Event_Source",
+    "Event_At"
+  ],
+  "properties": {
+    "Event_ID": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "SICB_Job_ID": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Video_ID": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Pipeline_Target": {
+      "enum": [
+        "review_hub",
+        "vua_nam",
+        "radar"
+      ]
+    },
+    "Event_Type": {
+      "enum": [
+        "DISPATCHED",
+        "RENDER_PROGRESS",
+        "RENDER_RETRY",
+        "RENDER_FAILED",
+        "RENDER_SUCCEEDED",
+        "DRIVE_UPLOADED",
+        "COMPOSE_FAILED"
+      ]
+    },
+    "Event_Source": {
+      "enum": [
+        "sicb",
+        "adapter",
+        "renderer"
+      ]
+    },
+    "Renderer_Status": {
+      "enum": [
+        "PENDING",
+        "PROCESSING",
+        "RETRY",
+        "SUCCESS",
+        "FAILED"
+      ]
+    },
+    "Event_At": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Run_Date": {
+      "type": "string"
+    },
+    "Credits_Total": {
+      "type": "number"
+    },
+    "Retry_Count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "Done_Count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "Total_Assets": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "Drive_Link": {
+      "type": "string"
+    },
+    "Error_Code": {
+      "type": "string"
+    },
+    "Error_Log": {
+      "type": "string"
+    },
+    "Payload_Version": {
+      "type": "string"
+    }
+  }
+}

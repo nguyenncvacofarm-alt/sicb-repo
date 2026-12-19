@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sicb-outbox-v1.schema.json",
+  "title": "SICB Render Outbox v1",
+  "type": "object",
+  "required": [
+    "Schema_Version",
+    "SICB_Job_ID",
+    "Video_ID",
+    "Pipeline_Target",
+    "Human_Approval",
+    "Evidence_Confidence",
+    "Fact_Verification_Status",
+    "Policy_Status",
+    "Scene_Validation_Status"
+  ],
+  "properties": {
+    "Schema_Version": {
+      "const": "1.0"
+    },
+    "SICB_Job_ID": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Video_ID": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Pipeline_Target": {
+      "enum": [
+        "review_hub",
+        "radar"
+      ]
+    },
+    "Channel_ID": {
+      "type": "string"
+    },
+    "Editorial_Brief_ID": {
+      "type": "string"
+    },
+    "Research_Run_ID": {
+      "type": "string"
+    },
+    "Source_Snapshot_ID": {
+      "type": "string"
+    },
+    "Topic_ID": {
+      "type": "string"
+    },
+    "Pillar_ID": {
+      "type": "string"
+    },
+    "Angle_ID": {
+      "type": "string"
+    },
+    "Human_Approval": {
+      "enum": [
+        "PENDING_APPROVAL",
+        "APPROVED",
+        "REJECTED"
+      ]
+    },
+    "Evidence_Confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "Evidence_Confidence_Threshold": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "Fact_Verification_Status": {
+      "enum": [
+        "NOT_REQUIRED",
+        "PENDING",
+        "VERIFIED",
+        "FAILED",
+        "HUMAN_REVIEW"
+      ]
+    },
+    "Policy_Status": {
+      "enum": [
+        "PENDING",
+        "PASS",
+        "BLOCKED",
+        "HUMAN_REVIEW"
+      ]
+    },
+    "Scene_Validation_Status": {
+      "enum": [
+        "PENDING",
+        "PASS",
+        "FAILED"
+      ]
+    },
+    "Editorial_Score": {
+      "type": "number"
+    },
+    "Scoring_Version": {
+      "type": "string"
+    },
+    "Payload_Version": {
+      "type": "string"
+    },
+    "Dispatch_Status": {
+      "enum": [
+        "NOT_READY",
+        "READY",
+        "DISPATCHED",
+        "DUPLICATE",
+        "ERROR"
+      ]
+    },
+    "Renderer_Status": {
+      "enum": [
+        "PENDING",
+        "PROCESSING",
+        "RETRY",
+        "SUCCESS",
+        "FAILED"
+      ]
+    },
+    "Drive_Link": {
+      "type": "string"
+    },
+    "Retry_Count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "Error_Code": {
+      "type": "string"
+    },
+    "Error_Log": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

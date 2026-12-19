@@ -1,0 +1,10 @@
+{
+  "allowed": true,
+  "SICB_Job_ID": "JOB_20261215_003",
+  "Video_ID": "VID_20261215_003",
+  "Pipeline_Target": "vua_nam",
+  "Payload_Hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "Payload_Version": "1.1",
+  "reason_codes": [],
+  "checked_at": "2026-12-15T01:00:00Z"
+}

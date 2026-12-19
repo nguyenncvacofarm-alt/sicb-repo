@@ -1,0 +1,19 @@
+channel_id: vua_nam
+display_name: Vua Nấm
+role: primary_production_channel
+market: VN
+language: vi
+enabled: true
+approval_required: true
+pipeline_target: vua_nam         # 4 cảnh, đã đối chiếu flowbridge-policy-guard 2026-12-16; renderer/adapter: OQ-18
+audience: Vietnamese adults interested in health and science
+content_grounding: peer_reviewed_research
+claim_policy:
+  default_risk_level_by_type_ref: contracts/contract-rules.yaml   # mặc định theo loại claim
+  require_human_review_for: [scientific_health, certificate_compliance, product_composition]
+weights_version: null              # đặt sau khi có eval/backtest
+evidence_confidence_threshold: 70  # [GIẢ ĐỊNH], chỉnh bằng weights_version, không sửa tại đây khi chạy
+pillars: []                        # TODO: chủ kênh khai báo trụ cột + tỷ lệ mục tiêu
+persona: null                      # TODO: mô tả persona, giọng điệu
+brand_boundaries: []               # TODO: cụm từ/ý tưởng bị cấm
+reviewers: []                      # TODO: danh sách người được duyệt (OQ-06, OQ-07)

@@ -1,0 +1,16 @@
+channel_id: reviewhub
+display_name: Review Hub (video bán hàng TikTok Shop)   # hồ sơ policy-guard `reviewhub` (bí danh tiktok-shop-affiliate)
+role: tiktok_shop_affiliate_review
+market: VN
+language: vi
+enabled: false                     # chỉ bật sau khi OQ-20 (claim policy sản phẩm, reviewer) được chốt
+approval_required: true
+pipeline_target: review_hub        # 5 cảnh, 4/6/6/4/4 giây (24 giây); xem contracts/contract-rules.yaml
+claim_policy:
+  require_human_review_for: [product_composition, certificate_compliance, scientific_health]   # ĐỀ XUẤT, chưa được chủ kênh xác nhận
+weights_version: null
+evidence_confidence_threshold: 70  # [GIẢ ĐỊNH]
+pillars: []                        # TODO
+persona: null                      # TODO
+brand_boundaries: []               # TODO
+reviewers: []                      # TODO (OQ-06, OQ-07)

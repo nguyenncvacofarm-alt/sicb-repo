@@ -1,0 +1,150 @@
+# Quy tắc hợp đồng SICB <-> Sheets bridge <-> renderer. Nguồn chuẩn máy đọc được.
+# Mọi thay đổi ở đây phải tăng contract_version và cập nhật test trong tests/contracts/.
+contract_version: "1.1.2"
+# Quy ước phiên bản: Schema_Version trên Sheets = major.minor ("1.1"). Thay đổi cộng thêm tương thích ngược
+# (thêm target/enum/tab) tăng PATCH của contract_version, không đổi tên file schema.
+# Thay đổi phá tương thích (đổi/xóa cột, đổi ý nghĩa) tăng minor và đổi Schema_Version.
+
+targets:
+  review_hub:
+    scene_count: 5
+    durations_sec: [4, 6, 6, 4, 4]      # tổng 24 giây; lấy theo template Review Hub hiện hữu
+    total_duration_sec: 24
+    role_order: [hook, product_intro, social_proof, price, cta]   # policy-guard CHANNEL_PROFILES.reviewhub.stages (đã đối chiếu 2026-12-16); Review Hub renderer có dùng đúng tên này không: OQ-10
+    voiceover_words: {"4": [11, 14], "6": [18, 21]}   # số chữ chấp nhận theo giây của cảnh; nguồn policy-guard
+  vua_nam:
+    # Đã đối chiếu với flowbridge-policy-guard (CHANNEL_PROFILES.vua_nam, 2026-12-16): sceneSeconds là giây, 28 giây tổng.
+    scene_count: 4
+    durations_sec: [6, 8, 8, 6]
+    total_duration_sec: 28
+    role_order: [hook, mechanism, evidence, takeaway]
+    voiceover_words: {"6": [15, 18], "8": [21, 24]}
+    asset_types: audit_required          # renderer/adapter cho target này chưa xác định (OQ-18)
+  radar:
+    scene_count: 8
+    role_order: [hook, context, data, mechanism, explain, impact, angle, takeaway]
+    durations_sec: null                  # policy-guard không cố định giây cho Radar: số chữ theo kịch bản, giọng TTS ngoài
+    voiceover_words: {"hook": [20, 32], "context": [26, 38], "data": [26, 38], "mechanism": [24, 36], "explain": [30, 42], "impact": [26, 38], "angle": [22, 34], "takeaway": [24, 36]}   # theo role, PLAN trong gatekeeper_radar.js; cảnh CTA thứ 9 nằm ngoài 8 cảnh của SICB
+    total_duration_sec: null
+    asset_types: audit_required          # video/image theo config RADAR, không suy từ tên role
+
+# Mỗi channel dùng đúng MỘT target (1-1). Brief của channel nào mang pipeline_target tương ứng.
+# Nới thành nhiều-target cho một channel chỉ khi có quyết định mới (ARCHITECTURE_DECISIONS.md, ADR-006).
+channel_targets:
+  vua_nam: vua_nam          # kênh y sinh/nấm dược liệu, video 4 cảnh
+  reviewhub: review_hub     # video bán hàng TikTok Shop, 5 cảnh (OQ-20: danh tính kênh/brand chưa chốt)
+  radar: radar              # Radar Tài Chính, 8 cảnh
+
+# Brief.production_contract.target_duration_sec = targets[pipeline_target].total_duration_sec
+# (null nếu mục tiêu chưa audit). Không dùng giá trị tự do.
+# Brief.production_contract.pipeline_target = channel_targets[Brief.channel_id].
+
+claim_requires_verification:
+  # Claim cần xác minh nếu thuộc một trong hai điều kiện sau
+  claim_types_exempt: [experience_testimonial, opinion]
+  always_if_risk_level: [high, critical]
+
+fact_verification_status:
+  # Tính bởi SICB từ các claim được scene tham chiếu (Claim_IDs). Không được nhập tay trong Sheets.
+  # Đánh giá theo thứ tự ưu tiên; dòng đầu tiên khớp thắng.
+  rules:
+    - status: FAILED
+      when: "có claim cần xác minh với fact_status in (rejected, conflicting)"
+    - status: PENDING
+      when: "có claim cần xác minh với fact_status = unverified"
+    - status: HUMAN_REVIEW
+      when: "có claim cần xác minh với fact_status = limited"
+    - status: VERIFIED
+      when: "mọi claim cần xác minh đều supported"
+    - status: NOT_REQUIRED
+      when: "không có claim nào cần xác minh"
+  dispatch_allows: [VERIFIED, NOT_REQUIRED]
+  note: "limited không đủ để dispatch. Phải bổ sung bằng chứng để thành supported hoặc bỏ claim khỏi scene."
+
+policy_status:
+  # Gộp theo worst-of trên brief + claim + scene: BLOCKED > HUMAN_REVIEW > PENDING > PASS
+  mapping: {passed: PASS, review_required: HUMAN_REVIEW, blocked: BLOCKED, not_evaluated: PENDING}
+  dispatch_allows: [PASS]
+
+scene_validation_status:
+  PASS_requires:
+    - "đúng scene_count của target và Scene_No liên tục 1..N, Scene_Order không trùng"
+    - "review_hub: Duration_Sec khớp durations_sec theo thứ tự"
+    - "radar và vua_nam: Scene_Role đúng role_order (so sánh không phân biệt hoa/thường, lưu chữ thường)"
+    - "vua_nam: Duration_Sec khớp durations_sec theo thứ tự"
+    - "Asset_Type khớp prompt bắt buộc (video -> Video_Prompt, image -> Image_Prompt_1)"
+    - "mọi Claim_IDs thuộc claim_ids của brief đã duyệt"
+    - "scene có Stat_Value phải có Claim_IDs"
+    - "Voiceover không rỗng"
+  FAILED_if_any_above_violated: true
+
+dispatch_gates:   # tất cả bắt buộc; SICB đánh giá lại tại dispatch-check, không tin giá trị trong Sheets
+  - "Human_Approval = APPROVED, có Approved_By + Approved_At + approval_reason trong Neon"
+  - "Evidence_Confidence >= Evidence_Confidence_Threshold (ngưỡng lấy từ weights_version, không từ Sheets)"
+  - "Fact_Verification_Status in dispatch_allows"
+  - "Policy_Status in dispatch_allows"
+  - "Scene_Validation_Status = PASS"
+  - "SICB_Job_ID và Video_ID duy nhất, không rỗng"
+  - "Pipeline_Target in (review_hub, vua_nam, radar)"
+  - "Pipeline_Target = channel_targets[Channel_ID] (không dispatch brief của kênh này sang target của kênh khác)"
+  - "Schema_Version được hỗ trợ"
+  - "Approval_Signature và Payload_Hash khớp bản ghi trong Neon"
+  - "hàng renderer cùng Video_ID chưa ở PROCESSING hoặc SUCCESS"
+
+dispatch_reason_codes:   # enum cho trường reason_codes của phản hồi dispatch-check (JSON Schema sicb-dispatch-check-response-v1.1)
+  - APPROVAL_MISSING_OR_NOT_APPROVED
+  - CONFIDENCE_BELOW_THRESHOLD
+  - FACT_STATUS_NOT_ALLOWED
+  - POLICY_STATUS_NOT_PASS
+  - SCENE_VALIDATION_NOT_PASS
+  - JOB_OR_VIDEO_NOT_UNIQUE
+  - TARGET_INVALID
+  - CHANNEL_TARGET_MISMATCH
+  - SCHEMA_VERSION_UNSUPPORTED
+  - HASH_OR_SIGNATURE_MISMATCH
+  - RENDERER_ROW_LOCKED
+  - JOB_ALREADY_DISPATCHED
+
+policy_guard_sync:
+  # flowbridge-policy-guard (repo flowbridge-skills) là nguồn chuẩn duy nhất cho tên kênh, số cảnh, số chữ (quyết định 9).
+  # SICB không tự sửa các giá trị này; chỉ đối chiếu. tools/check_policy_guard_drift.py so contract-rules.yaml với một
+  # snapshot JSON do phía policy-guard xuất ra (định dạng: contracts/policy-guard-snapshot.schema.json).
+  status: IN_SYNC               # UNVERIFIED -> IN_SYNC chỉ sau khi chạy check với snapshot thật; lệch -> DRIFT, chặn bật dispatch. Chạy lại khi policy-guard đổi
+  last_verified_at: "2026-12-16"
+  last_verified_snapshot: contracts/policy-guard-snapshots/2026-12-16_016b341.json   # xuất bằng tools/export_policy_guard_snapshot.py
+  compared_fields: [scene_count, durations_sec, role_order, voiceover_words]
+  channels_in_scope: [vua_nam, reviewhub, radar]
+  out_of_scope_profiles: [conam_review, healing_podcast]   # có trong policy-guard, SICB chưa phục vụ
+  note: "Đối chiếu với flowbridge-skills@016b341 (policy-guard SKILL v3.13.1). Tên kênh SICB = tên hồ sơ policy-guard; alias gạch ngang (vua-nam, tiktok-shop-affiliate, radar-tai-chinh) chỉ do phía gatekeeper xử lý."
+
+payload_hash:
+  algorithm: sha256
+  input: "JSON chuẩn hóa (khóa sắp xếp, UTF-8, không khoảng trắng thừa) của: SICB_Job_ID, Video_ID, Pipeline_Target, Editorial_Brief_ID, Angle_ID, và danh sách scene theo Scene_No với mọi trường nội dung (Voiceover, prompts, On_Screen_Text, Stat_*, Claim_IDs, Duration_Sec, Asset_Type)"
+approval_signature:
+  algorithm: hmac-sha256
+  secret: WEBHOOK_HMAC_SECRET   # hoặc secret riêng SICB_APPROVAL_SECRET
+  input: "SICB_Job_ID|Video_ID|Payload_Hash|Approved_By|Approved_At"
+
+event_id:
+  algorithm: sha1
+  input: "SICB_Job_ID|Event_Type|Event_Source|Retry_Count|Renderer_Status|Done_Count"
+  note: "Cùng sự kiện gửi lại phải cho cùng Event_ID; bản ghi trùng bị bỏ qua."
+
+column_ownership:
+  # Mỗi tác nhân chỉ ghi các ô thuộc cột của mình, bằng cập nhật theo vùng ô (không ghi đè cả hàng).
+  SICB_OUTBOX:
+    sicb: [Schema_Version, SICB_Job_ID, Video_ID, Pipeline_Target, Channel_ID, Editorial_Brief_ID, Research_Run_ID, Source_Snapshot_ID, Topic_ID, Pillar_ID, Angle_ID, Human_Approval, Approved_By, Approved_At, Evidence_Confidence, Evidence_Confidence_Threshold, Fact_Verification_Status, Policy_Status, Scene_Validation_Status, Editorial_Score, Scoring_Version, Payload_Version, Created_At, Updated_At, Thumbnail_Prompt, Thumbnail_Refs, Target_Duration_Sec, Payload_Hash, Approval_Signature, Approval_Result]
+    human: [Reviewer_Action, Reviewer_Note]
+    adapter: [Dispatch_Status, Dispatched_At, Dispatch_Check_At, Run_Date]
+    renderer_callback: [Renderer_Status, Drive_Link, Retry_Count, Error_Code, Error_Log]
+  SICB_SCENES: {sicb: all}
+  SICB_EVENTS: {append_only: true, writers: [sicb, adapter, renderer]}
+  SICB_REVIEW_BRIEFS:
+    sicb: [Brief_ID, Channel_ID, Topic_Core, Pillar_ID, Selected_Angle, Angle_Status, Opportunity_Score, Tier, Evidence_Confidence, Fact_Status_Summary, Policy_Status, Limitations, Claims_Summary, Expires_At, Request_Processed_At, SICB_Result]
+    human: [Reviewer_Action, Reviewer_Note]
+  SICB_REVIEW_CLAIMS:
+    sicb: [Claim_ID, Brief_ID, Claim_Text, Claim_Type, Risk_Level, Current_Fact_Status, Current_Policy_Status, Request_Processed_At, SICB_Result]
+    human: [Evidence_Ref_1, Evidence_Level_1, Relevance_1, Evidence_Ref_2, Evidence_Level_2, Relevance_2, Evidence_Ref_3, Evidence_Level_3, Relevance_3, Proposed_Fact_Status, Proposed_Policy_Status, Reviewer_Note]
+  protection: "Cột sicb/adapter/renderer_callback là protected range chỉ service account được sửa. Cột human mở cho người duyệt. Cột human chỉ là YÊU CẦU (intent); SICB validate lại và ghi kết quả vào cột sicb."
+
+# Giá trị suy ra hoặc nhập trong cột human không có hiệu lực nếu SICB từ chối.

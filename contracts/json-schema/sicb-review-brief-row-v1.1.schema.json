@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sicb-review-brief-row-v1.1.schema.json",
+  "title": "SICB_REVIEW_BRIEFS row v1.1",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Một hàng tab SICB_REVIEW_BRIEFS sau khi bỏ ô rỗng. Reviewer_Action và Reviewer_Note là YÊU CẦU của người duyệt; SICB validate lại gate và ghi SICB_Result (không tin giá trị trên Sheets).",
+  "required": [
+    "Brief_ID",
+    "Channel_ID",
+    "Topic_Core",
+    "Selected_Angle",
+    "Tier",
+    "Evidence_Confidence",
+    "Policy_Status"
+  ],
+  "properties": {
+    "Brief_ID": {
+      "type": "string"
+    },
+    "Channel_ID": {
+      "type": "string"
+    },
+    "Topic_Core": {
+      "type": "string"
+    },
+    "Pillar_ID": {
+      "type": "string"
+    },
+    "Selected_Angle": {
+      "type": "string"
+    },
+    "Angle_Status": {
+      "enum": [
+        "verified_angle",
+        "partially_supported",
+        "hypothesis",
+        "rejected"
+      ]
+    },
+    "Opportunity_Score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "Tier": {
+      "enum": [
+        "priority",
+        "standard",
+        "needs_evidence",
+        "rejected"
+      ]
+    },
+    "Evidence_Confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "Fact_Status_Summary": {
+      "type": "string"
+    },
+    "Policy_Status": {
+      "enum": [
+        "PASS",
+        "HUMAN_REVIEW",
+        "PENDING",
+        "BLOCKED"
+      ]
+    },
+    "Limitations": {
+      "type": "string"
+    },
+    "Claims_Summary": {
+      "type": "string"
+    },
+    "Expires_At": {
+      "type": "string"
+    },
+    "Reviewer_Action": {
+      "enum": [
+        "APPROVE",
+        "REJECT"
+      ]
+    },
+    "Reviewer_Note": {
+      "type": "string"
+    },
+    "Request_Processed_At": {
+      "type": "string"
+    },
+    "SICB_Result": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "Reviewer_Action"
+        ],
+        "properties": {
+          "Reviewer_Action": {
+            "const": "REJECT"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "Reviewer_Note"
+        ],
+        "properties": {
+          "Reviewer_Note": {
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "pipeline_target": "vua_nam",
+  "authored_by": "creative_workflow_tbd",
+  "scenes": [
+    {
+      "scene_no": 1,
+      "scene_order": 1,
+      "scene_role": "hook",
+      "asset_type": "video",
+      "duration_sec": 6,
+      "voiceover": "Voiceover mẫu cảnh 1 (hook)",
+      "video_prompt": "Prompt mẫu cảnh 1",
+      "claim_ids": [
+        "CLM_001"
+      ]
+    },
+    {
+      "scene_no": 2,
+      "scene_order": 2,
+      "scene_role": "mechanism",
+      "asset_type": "video",
+      "duration_sec": 8,
+      "voiceover": "Voiceover mẫu cảnh 2 (mechanism)",
+      "video_prompt": "Prompt mẫu cảnh 2",
+      "claim_ids": [
+        "CLM_001"
+      ]
+    },
+    {
+      "scene_no": 3,
+      "scene_order": 3,
+      "scene_role": "evidence",
+      "asset_type": "video",
+      "duration_sec": 8,
+      "voiceover": "Voiceover mẫu cảnh 3 (evidence)",
+      "video_prompt": "Prompt mẫu cảnh 3",
+      "claim_ids": [
+        "CLM_001"
+      ]
+    },
+    {
+      "scene_no": 4,
+      "scene_order": 4,
+      "scene_role": "takeaway",
+      "asset_type": "video",
+      "duration_sec": 6,
+      "voiceover": "Voiceover mẫu cảnh 4 (takeaway)",
+      "video_prompt": "Prompt mẫu cảnh 4",
+      "claim_ids": [
+        "CLM_001"
+      ]
+    }
+  ]
+}

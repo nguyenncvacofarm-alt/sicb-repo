@@ -1,0 +1,66 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "snapshot_version": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "source_ref": {
+      "type": "string",
+      "description": "commit/tag của flowbridge-policy-guard khi xuất snapshot"
+    },
+    "channels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scene_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "durations_sec": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "role_order": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "voiceover_words": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "description": "Khoảng số chữ [min,max] chấp nhận; khóa là số giây của cảnh (target cố định thời lượng) hoặc tên role (radar)."
+          }
+        },
+        "required": [
+          "scene_count"
+        ]
+      }
+    }
+  },
+  "required": [
+    "snapshot_version",
+    "generated_at",
+    "source_ref",
+    "channels"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "policy-guard-snapshot.schema.json",
+  "title": "Snapshot xuất từ flowbridge-policy-guard để kiểm lệch",
+  "description": "Xuất bằng tools/export_policy_guard_snapshot.py từ bản checkout flowbridge-skills. Role so sánh không phân biệt hoa/thường."
+}

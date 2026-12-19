@@ -1,0 +1,8 @@
+channel_id: radar
+display_name: Radar
+role: research_and_discovery
+market: VN
+language: vi
+enabled: true
+approval_required: true
+pipeline_target: radar

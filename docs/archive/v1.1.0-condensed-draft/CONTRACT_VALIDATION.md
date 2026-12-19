@@ -1,0 +1,12 @@
+# Contract Validation v1.1.0
+- Required lineage: job, video, target, channel, brief, payload version, scoring version.
+- Research-derived briefs require Research_Run_ID and Source_Snapshot_ID.
+- Review Hub has exactly 5 scenes with durations [4,6,6,4,4].
+- RADAR has exactly 8 scenes in canonical role order.
+- Video scene requires video prompt; image scene requires both image prompts.
+- Validate cross-row scene count/order/duration at runtime.
+- Dispatch only when fact VERIFIED/NOT_REQUIRED, policy PASS, and API approval APPROVED.
+- Sheet edits never alter canonical approval.
+- Duplicate producer event keys do not create duplicate events.
+- Late events cannot downgrade terminal state.
+- Schema, payload, brief and scoring versions remain distinct.

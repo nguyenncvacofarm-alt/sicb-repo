@@ -1,0 +1,327 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sicb-outbox-v1.1.schema.json",
+  "title": "SICB Render Outbox v1.1",
+  "description": "Một hàng SICB_OUTBOX sau khi adapter bỏ ô rỗng (coi như vắng mặt) và ép kiểu số. Quy tắc so sánh giữa các trường (Evidence_Confidence >= Evidence_Confidence_Threshold) và quy tắc nhiều hàng nằm trong contracts/contract-rules.yaml và code validator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "Schema_Version",
+    "SICB_Job_ID",
+    "Video_ID",
+    "Pipeline_Target",
+    "Channel_ID",
+    "Editorial_Brief_ID",
+    "Research_Run_ID",
+    "Source_Snapshot_ID",
+    "Topic_ID",
+    "Pillar_ID",
+    "Angle_ID",
+    "Human_Approval",
+    "Evidence_Confidence",
+    "Evidence_Confidence_Threshold",
+    "Fact_Verification_Status",
+    "Policy_Status",
+    "Scene_Validation_Status",
+    "Scoring_Version",
+    "Payload_Version",
+    "Dispatch_Status",
+    "Renderer_Status",
+    "Payload_Hash"
+  ],
+  "properties": {
+    "Schema_Version": {
+      "const": "1.1"
+    },
+    "SICB_Job_ID": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Video_ID": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Pipeline_Target": {
+      "enum": [
+        "review_hub",
+        "vua_nam",
+        "radar"
+      ]
+    },
+    "Channel_ID": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Editorial_Brief_ID": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Research_Run_ID": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Source_Snapshot_ID": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Topic_ID": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Pillar_ID": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Angle_ID": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Human_Approval": {
+      "enum": [
+        "PENDING_APPROVAL",
+        "APPROVED",
+        "REJECTED"
+      ]
+    },
+    "Approved_By": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Approved_At": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Evidence_Confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "Evidence_Confidence_Threshold": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "Fact_Verification_Status": {
+      "enum": [
+        "NOT_REQUIRED",
+        "PENDING",
+        "VERIFIED",
+        "FAILED",
+        "HUMAN_REVIEW"
+      ]
+    },
+    "Policy_Status": {
+      "enum": [
+        "PENDING",
+        "PASS",
+        "BLOCKED",
+        "HUMAN_REVIEW"
+      ]
+    },
+    "Scene_Validation_Status": {
+      "enum": [
+        "PENDING",
+        "PASS",
+        "FAILED"
+      ]
+    },
+    "Editorial_Score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "Scoring_Version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Payload_Version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Dispatch_Status": {
+      "enum": [
+        "NOT_READY",
+        "READY",
+        "DISPATCHED",
+        "DUPLICATE",
+        "ERROR"
+      ]
+    },
+    "Renderer_Status": {
+      "enum": [
+        "PENDING",
+        "PROCESSING",
+        "RETRY",
+        "SUCCESS",
+        "FAILED"
+      ]
+    },
+    "Created_At": {
+      "type": "string"
+    },
+    "Updated_At": {
+      "type": "string"
+    },
+    "Dispatched_At": {
+      "type": "string"
+    },
+    "Run_Date": {
+      "type": "string"
+    },
+    "Drive_Link": {
+      "type": "string"
+    },
+    "Retry_Count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "Error_Code": {
+      "type": "string"
+    },
+    "Error_Log": {
+      "type": "string"
+    },
+    "Thumbnail_Prompt": {
+      "type": "string"
+    },
+    "Thumbnail_Refs": {
+      "type": "string"
+    },
+    "Target_Duration_Sec": {
+      "type": "number",
+      "minimum": 0
+    },
+    "Payload_Hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Approval_Signature": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Dispatch_Check_At": {
+      "type": "string"
+    },
+    "Reviewer_Action": {
+      "enum": [
+        "APPROVE_RENDER",
+        "REJECT_RENDER"
+      ]
+    },
+    "Reviewer_Note": {
+      "type": "string"
+    },
+    "Approval_Result": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "Human_Approval": {
+            "const": "APPROVED"
+          }
+        },
+        "required": [
+          "Human_Approval"
+        ]
+      },
+      "then": {
+        "required": [
+          "Approved_By",
+          "Approved_At",
+          "Approval_Signature"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "Dispatch_Status": {
+            "enum": [
+              "READY",
+              "DISPATCHED"
+            ]
+          }
+        },
+        "required": [
+          "Dispatch_Status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "Human_Approval": {
+            "const": "APPROVED"
+          },
+          "Fact_Verification_Status": {
+            "enum": [
+              "VERIFIED",
+              "NOT_REQUIRED"
+            ]
+          },
+          "Policy_Status": {
+            "const": "PASS"
+          },
+          "Scene_Validation_Status": {
+            "const": "PASS"
+          }
+        },
+        "required": [
+          "Approval_Signature"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "Dispatch_Status": {
+            "const": "DISPATCHED"
+          }
+        },
+        "required": [
+          "Dispatch_Status"
+        ]
+      },
+      "then": {
+        "required": [
+          "Dispatched_At"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "Renderer_Status": {
+            "const": "SUCCESS"
+          }
+        },
+        "required": [
+          "Renderer_Status"
+        ]
+      },
+      "then": {
+        "required": [
+          "Drive_Link"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "Renderer_Status": {
+            "const": "FAILED"
+          }
+        },
+        "required": [
+          "Renderer_Status"
+        ]
+      },
+      "then": {
+        "required": [
+          "Error_Code"
+        ]
+      }
+    }
+  ]
+}

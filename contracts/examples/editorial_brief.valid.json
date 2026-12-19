@@ -1,0 +1,80 @@
+{
+  "brief_id": "BRF_20261215_003",
+  "schema_version": "1.1.0",
+  "channel_id": "vua_nam",
+  "status": "pending_approval",
+  "topic": {
+    "topic_id": "TOP_001",
+    "topic_core": "Chủ đề mẫu (ví dụ minh họa, không phải dữ liệu thật)",
+    "pillar": "PIL_01",
+    "series_id": null,
+    "episode_number": null,
+    "prerequisite_brief_ids": []
+  },
+  "evidence": {
+    "signal_ids": [
+      "SIG_001"
+    ],
+    "source_refs": [
+      "SRC_001"
+    ],
+    "independent_source_count": 3,
+    "unique_author_count": 3,
+    "aggregation_basis": "author",
+    "evidence_status": "sufficient",
+    "market_signal_confidence": 0.7,
+    "emerging_hypothesis": false,
+    "limitations": []
+  },
+  "editorial_angle": {
+    "selected_angle_id": "ANG_001",
+    "selected_angle": "Góc mẫu",
+    "angle_status": "verified_angle",
+    "alternative_angles": [],
+    "thesis": "Luận điểm mẫu",
+    "claim_ids": [
+      "CLM_001"
+    ]
+  },
+  "scoring": {
+    "run_id": "RUN_001",
+    "scoring_version": "S1",
+    "weights_version": "W1",
+    "sub_scores": {
+      "demand": 70,
+      "momentum": null,
+      "emotional_intensity": null,
+      "content_gap": null,
+      "channel_fit": 80,
+      "evidence_confidence": 78
+    },
+    "opportunity_score": 77.8,
+    "tier": "standard",
+    "gate_results": {},
+    "unstable_score": false
+  },
+  "experiment": {
+    "hypothesis": null,
+    "primary_metric": null,
+    "secondary_metrics": []
+  },
+  "guardrails": {
+    "fact_status": "VERIFIED",
+    "policy_status": "PASS",
+    "claim_verification_required": true,
+    "avoid_phrases": [],
+    "reviewer_notes": null
+  },
+  "production_contract": {
+    "pipeline_target": "vua_nam",
+    "target_duration_sec": 28,
+    "format": "short_vertical",
+    "pacing": null,
+    "engine": "TBD_OQ-18"
+  },
+  "lifecycle": {
+    "created_at": "2026-12-15T00:00:00Z",
+    "expires_at": null,
+    "video_id": null
+  }
+}

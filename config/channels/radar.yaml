@@ -1,0 +1,17 @@
+channel_id: radar
+display_name: Radar
+role: research_and_discovery
+market: VN
+language: vi
+enabled: true
+approval_required: true
+pipeline_target: radar
+claim_type_policies:               # ĐỀ XUẤT, chưa được chủ kênh xác nhận (OQ-08)
+  financial_investment: {default_risk_level: high, disclaimer_required: true, specific_buy_sell_recommendation: forbidden}
+  market_data: {source_requirement: official_or_licensed, record_data_timestamp: true}
+weights_version: null
+evidence_confidence_threshold: 70  # [GIẢ ĐỊNH]
+pillars: []                        # TODO
+persona: null                      # TODO
+brand_boundaries: []               # TODO
+reviewers: []                      # TODO (OQ-06, OQ-07)

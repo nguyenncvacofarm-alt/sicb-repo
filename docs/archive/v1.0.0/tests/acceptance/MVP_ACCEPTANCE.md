@@ -1,0 +1,21 @@
+# MVP Acceptance Checklist
+
+- [ ] Create research job with idempotency key; same request returns same job.
+- [ ] Same idempotency key with changed request returns 409.
+- [ ] Source disabled or ToS not approved cannot be ingested.
+- [ ] Every signal has source provenance and collected_at.
+- [ ] Topic deduplication is channel-scoped and explainable.
+- [ ] Opportunity score is deterministic and versioned.
+- [ ] Evidence confidence is independent from opportunity score.
+- [ ] Fact verification and policy status are separate hard gates.
+- [ ] No brief can become approved without a human actor and reason.
+- [ ] Brief export writes OUTBOX + SCENES with stable schema version.
+- [ ] Review Hub adapter rejects anything other than exactly 5 valid scenes.
+- [ ] RADAR adapter rejects anything other than exactly 8 valid scenes/roles.
+- [ ] Duplicate Video_ID / SICB_Job_ID is rejected or safely reconciled.
+- [ ] Adapter never overwrites PROCESSING or SUCCESS renderer rows.
+- [ ] Events are append-only and duplicate Event_ID is ignored.
+- [ ] Render callbacks preserve lineage IDs.
+- [ ] Drive link and final status return to matching OUTBOX row.
+- [ ] Editorial and creative feedback are stored as separate layers.
+- [ ] No production migration or VPS deployment occurs without approval.
