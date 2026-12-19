@@ -1,0 +1,4 @@
+jsonschema>=4.20
+pytest>=8
+PyYAML>=6
+pydantic>=2.6

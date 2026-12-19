@@ -1,0 +1,28 @@
+# Secrets
+.env
+.env.*
+!.env.example
+secrets/
+*service-account*.json
+google-service-account*.json
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Local data / exports
+*.sql.gz
+*.dump
+backups/
+snapshots/
+.DS_Store
