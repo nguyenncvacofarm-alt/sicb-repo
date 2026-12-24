@@ -55,7 +55,7 @@ Nếu không có dữ liệu SERP, Content Gap là `null` và theo quy tắc m�
 
 ### WA-5. Hồ sơ claim và chính sách cho nội dung thương mại
 
-- Thêm profile chính sách **theo kênh** trong `config/policies.yaml`, tách khỏi kênh giáo dục Vua Nấm:
+- Thêm profile chính sách **theo kênh** trong tệp chính sách theo kênh (dự kiến ở spec mục 2, chưa có trong repo), tách khỏi kênh giáo dục Vua Nấm:
   - `vacofarm_web` (sức khỏe, thương mại): claim công dụng cho sản phẩm là mức rủi ro cao, mặc định **không được** đi tiếp nếu chưa có người có chuyên môn pháp lý/chuyên môn duyệt; claim kiến thức chung vẫn cần bằng chứng theo mục 9 và đề xuất Fact Verifier v2; nội dung về rượu có quy tắc riêng.
   - `tunguyenhub_web` (công nghệ): các loại claim `product_claim` (bảo mật, độ ổn định), `platform_policy` (điều khoản TikTok/Google), rủi ro bản quyền của công cụ gỡ watermark.
 - **Quy định quảng cáo thực phẩm bảo vệ sức khỏe và rượu ở Việt Nam cần được người có chuyên môn pháp lý xác nhận**; đề xuất này không phải tư vấn pháp lý và chưa khẳng định nội dung nào hợp lệ.
@@ -66,7 +66,7 @@ Nếu không có dữ liệu SERP, Content Gap là `null` và theo quy tắc m�
 
 ## 4. Nếu chấp nhận, cần sửa những gì
 
-`docs/TECHNICAL_SPEC.md` (mục 0.1, 1.1, 7, 8.1, 9, 10, 15, 17.7), `config/weights/` (hồ sơ mới), `config/channels/` (hai kênh mới), `config/policies.yaml`, `contracts/contract-rules.yaml` (`channel_targets`, enum target), `contracts/json-schema/` (brief cho `web_article`), DDL và Pydantic (Phụ lục D, E), tests hợp đồng, và `tools/validate_repo.py` (mục C4). Bản đề xuất này **chưa sửa** các file đó.
+`docs/TECHNICAL_SPEC.md` (mục 0.1, 1.1, 7, 8.1, 9, 10, 15, 17.7), `config/weights/` (hồ sơ mới), `config/channels/` (hai kênh mới), tệp chính sách theo kênh (dự kiến ở spec mục 2, chưa có trong repo), `contracts/contract-rules.yaml` (`channel_targets`, enum target), `contracts/json-schema/` (brief cho `web_article`), DDL và Pydantic (Phụ lục D, E), tests hợp đồng, và `tools/validate_repo.py` (mục C4). Bản đề xuất này **chưa sửa** các file đó.
 
 ## 5. Điểm cần chủ repo quyết (sẽ chuyển thành câu hỏi mở nếu chấp nhận)
 
