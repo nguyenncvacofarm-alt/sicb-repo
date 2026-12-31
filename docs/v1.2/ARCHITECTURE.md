@@ -1,6 +1,6 @@
 # SICB v1.2 — Kiến trúc (BẢN NHÁP chờ chủ repo duyệt)
 
-Ngày 2026-12-30. Chưa có hiệu lực cho tới khi được merge và đưa vào `docs/TECHNICAL_SPEC.md`.
+Ngày 2026-12-30. Phần tự động theo rủi ro đã đưa vào `docs/TECHNICAL_SPEC.md` mục 18 (chờ merge).
 
 ## 1. Nói đơn giản
 SICB chọn chủ đề, gom bằng chứng, kiểm từng câu khẳng định và quyết định nội dung nào được đi tiếp. SICB không viết kịch bản, không dựng và không đăng video (phương án A).
