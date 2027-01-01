@@ -17,3 +17,6 @@ pillars: []                        # TODO: chủ kênh khai báo trụ cột + t
 persona: null                      # TODO: mô tả persona, giọng điệu
 brand_boundaries: []               # TODO: cụm từ/ý tưởng bị cấm
 reviewers: []                      # TODO: danh sách người được duyệt (OQ-06, OQ-07)
+
+# spec mục 18: chỉ bật sau khi chạy thử song song đạt
+auto_approve: false
