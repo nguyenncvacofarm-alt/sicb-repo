@@ -15,3 +15,6 @@ pillars: []                        # TODO
 persona: null                      # TODO
 brand_boundaries: []               # TODO
 reviewers: []                      # TODO (OQ-06, OQ-07)
+
+# spec mục 18: chỉ bật sau khi chạy thử song song đạt
+auto_approve: false

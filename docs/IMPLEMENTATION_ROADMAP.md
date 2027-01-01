@@ -1,5 +1,7 @@
 # Implementation Roadmap (v1.1.2)
 
+> **v1.2:** khi channel bật `auto_approve`, các bước "người duyệt" dưới đây do luật ở `TECHNICAL_SPEC.md` mục 18–19 thực hiện; mục rủi ro cao vẫn chờ người. Mặc định tắt.
+
 Số Phase ở đây là chuẩn; `docs/TECHNICAL_SPEC.md` mục 15 khớp với tài liệu này.
 
 ## Phase 0 — Audit và kế hoạch (không code)

@@ -1,5 +1,7 @@
 # SICB ↔ n8n / Render Integration Specification
 
+> **v1.2:** khi channel bật `auto_approve`, các bước "người duyệt" dưới đây do luật ở `TECHNICAL_SPEC.md` mục 18–19 thực hiện; mục rủi ro cao vẫn chờ người. Mặc định tắt.
+
 **Version:** 1.1.2 · **Status:** khóa cho Phase 4 (adapter), chờ dry-run trên Sheets thật.
 Nguồn chuẩn cho quy tắc máy đọc được: `contracts/contract-rules.yaml`. Quyết định và lý do: `docs/ARCHITECTURE_DECISIONS.md`. Spec nghiệp vụ: `docs/TECHNICAL_SPEC.md` mục 17.
 

@@ -1069,6 +1069,31 @@ Quyết định tự động ghi `actor=system`, `actor_source=system`, `auto_po
 
 ---
 
+## 19. Bảng bằng chứng và quy trình tìm, lọc, trích (v1.2)
+
+Gộp từ `docs/proposals/EVIDENCE_TABLE_AND_LITERATURE_PIPELINE_PROPOSAL.md`. Bước chuyên gia duyệt từng dòng được thay bằng các làn ở mục 18.
+
+### 19.1. Quy trình
+| Bước | Việc | Ghi vào |
+|---|---|---|
+| Tìm | Chỉ nguồn có API hoặc cho phép truy cập tự động (PubMed/PMC, Europe PMC, OpenAlex, Crossref, Unpaywall, sổ đăng ký thử nghiệm). Không scrape Google Scholar. Điều khoản và quota: OQ-14 | `literature_search_runs` |
+| Lọc | Giữ hoặc loại theo tiêu chí, có lý do. Trang web tổng hợp chỉ để gợi ý từ khóa | `literature_search_runs` |
+| Trích | Điền bằng chứng kèm đoạn trích ngắn và vị trí | `claim_evidence` |
+| Kiểm | Khớp đoạn trích, rút bài, độ mạnh câu, model thứ hai, đối chiếu lời thoại | `claim_checks` (append-only) |
+
+### 19.2. Điều kiện của làn tự qua (bổ sung 18.2)
+Cần ít nhất một dòng `direct` có đủ: `source_type=primary_study`, `access=open_access`, `full_text_read=true`, `excerpt_check_state=matched`, `retraction_check=clear`, và không có cờ `species_mismatch` hoặc `preparation_mismatch`. Không đạt thì thành nháp.
+
+### 19.3. Thang bằng chứng sang câu viết **[GIẢ ĐỊNH]**
+- `in_silico`, `in_vitro`, `animal` chỉ ủng hộ câu cùng phạm vi ("trong tế bào…", "ở chuột…").
+- Kết cục thay thế hoặc cơ chế không ủng hộ câu lâm sàng ("phòng bệnh", "điều trị").
+- Không suy chéo giữa loài hoặc dạng chế phẩm khi chưa có người cho phép.
+- Nguồn có kết quả trái chiều thì ghi cả hai; kết luận mâu thuẫn thành nháp.
+
+Đánh giá chất lượng nghiên cứu (thiết kế, thiên lệch) không tự động hóa được; đây là rủi ro đã chấp nhận.
+
+---
+
 ## Phụ lục A — Thứ tự triển khai code
 
 1. Audit hệ thống hiện tại và khóa data contracts (Phase 0).
@@ -1300,7 +1325,48 @@ CREATE TABLE IF NOT EXISTS claim_evidence (
   limitations jsonb NOT NULL DEFAULT '[]'::jsonb,
   relevance_status text NOT NULL,
   retrieved_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (relevance_status IN ('direct','partial','indirect','irrelevant'))
+  source_type text,
+  model_level text,
+  organism_taxon text,
+  preparation_type text,
+  endpoint_type text,
+  access text,
+  full_text_read boolean NOT NULL DEFAULT false,
+  excerpt text,
+  locator text,
+  source_content_sha256 text,
+  excerpt_check_state text NOT NULL DEFAULT 'unchecked',
+  retraction_check text NOT NULL DEFAULT 'unknown',
+  transfer_flags jsonb NOT NULL DEFAULT '[]'::jsonb,
+  CHECK (relevance_status IN ('direct','partial','indirect','irrelevant')),
+  CHECK (source_type IN ('primary_study','systematic_review','narrative_review','trial_registry','protocol','secondary_web')),
+  CHECK (model_level IN ('in_silico','in_vitro','ex_vivo','animal','human_observational','human_rct_placebo','human_rct_active','human_open_label','human_other')),
+  CHECK (preparation_type IN ('purified_compound','extract','whole_product','fermented_product','unknown')),
+  CHECK (endpoint_type IN ('clinical','surrogate_marker','mechanistic','pharmacokinetic','safety')),
+  CHECK (access IN ('open_access','abstract_only','paywalled')),
+  CHECK (excerpt_check_state IN ('unchecked','matched','not_found')),
+  CHECK (retraction_check IN ('unknown','clear','retracted','concern'))
+);
+
+CREATE TABLE IF NOT EXISTS literature_search_runs (
+  search_run_id text PRIMARY KEY,
+  source_name text NOT NULL,
+  query text NOT NULL,
+  result_count integer NOT NULL CHECK (result_count >= 0),
+  decisions jsonb NOT NULL DEFAULT '[]'::jsonb,   -- giữ/loại kèm lý do
+  searched_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS claim_checks (
+  claim_check_id bigserial PRIMARY KEY,
+  claim_id text NOT NULL REFERENCES claims(claim_id) ON DELETE RESTRICT,
+  claim_evidence_id text REFERENCES claim_evidence(claim_evidence_id) ON DELETE RESTRICT,
+  check_type text NOT NULL CHECK (check_type IN ('excerpt_match','retraction','strength','second_model','narration')),
+  result text NOT NULL CHECK (result IN ('pass','fail','unknown')),
+  model text,
+  auto_policy_version text NOT NULL,
+  input_sha256 text NOT NULL,
+  checked_at timestamptz NOT NULL DEFAULT now()
 );
 
 -- Audit duyệt hợp nhất (ADR-007): thay brief_status_history và render_approvals. Append-only.
@@ -1747,6 +1813,19 @@ class ClaimEvidence(StrictModel):
     outcome: str | None = None
     limitations: list[str] = Field(default_factory=list)
     relevance_status: Literal['direct', 'partial', 'indirect', 'irrelevant']
+    source_type: Literal['primary_study','systematic_review','narrative_review','trial_registry','protocol','secondary_web'] | None = None
+    model_level: Literal['in_silico','in_vitro','ex_vivo','animal','human_observational','human_rct_placebo','human_rct_active','human_open_label','human_other'] | None = None
+    organism_taxon: str | None = None
+    preparation_type: Literal['purified_compound','extract','whole_product','fermented_product','unknown'] | None = None
+    endpoint_type: Literal['clinical','surrogate_marker','mechanistic','pharmacokinetic','safety'] | None = None
+    access: Literal['open_access','abstract_only','paywalled'] | None = None
+    full_text_read: bool = False
+    excerpt: str | None = None
+    locator: str | None = None
+    source_content_sha256: str | None = None
+    excerpt_check_state: Literal['unchecked','matched','not_found'] = 'unchecked'
+    retraction_check: Literal['unknown','clear','retracted','concern'] = 'unknown'
+    transfer_flags: list[str] = Field(default_factory=list)
 
 
 class Claim(StrictModel):
@@ -2127,4 +2206,5 @@ Các ràng buộc cần test thêm ở tầng service (không biểu diễn đư
 ## Phụ lục J — Nhật ký thay đổi v1.2 so với v1.1.2
 1. Thêm mục 18 (tự động theo rủi ro), `claim_intent`, `auto_policy_version`; test 20–24.
 2. Sửa 0.3, 9.3, 9.4, 10.1, 17.2, 17.3, test 18. Mặc định `auto_approve=false`.
-3. Chưa đưa vào: bảng bằng chứng, bài web, evergreen/trend.
+3. Thêm mục 19 (bảng bằng chứng), `claim_checks`, `literature_search_runs`.
+4. Chưa đưa vào: bài web, evergreen/trend.

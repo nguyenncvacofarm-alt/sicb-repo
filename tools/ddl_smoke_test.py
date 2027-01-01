@@ -55,6 +55,7 @@ A=[("reason rỗng bị chặn","('brief','B1','brief_approval','approve','u','a
  ("system expire hợp lệ","('brief','B3','brief_approval','expire','system','system','quá expires_at')",True,"",""),
  ("denied thiếu mã lỗi bị chặn","('brief','B1','brief_approval','approve','denied','u','sheets_request','thiếu claim')",False,"outcome,",""),
  ("denied có mã lỗi hợp lệ","('brief','B2','brief_approval','approve','denied','[\"G3\"]','u','sheets_request','gate G3 chưa đạt')",True,"outcome,",""),
+ ("hệ thống duyệt được khi có phiên bản luật","('brief','B4','brief_approval','approve','v1','system','system','lane1')",True,"auto_policy_version,",""),
 ]
 for name,v,exp,x,y in A:
     sql=ins.format(x=x,y=y,v=v)
