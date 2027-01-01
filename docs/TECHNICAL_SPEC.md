@@ -1,7 +1,8 @@
-# Technical Specification v1.1 — Channel & Topic Intelligence Repo (SICB)
+# Technical Specification v1.2 (nháp) — Channel & Topic Intelligence Repo (SICB)
 
-**Phiên bản:** 1.1.2  
-**Ngày cập nhật:** 2026-12-15  
+**Phiên bản:** 1.2.0-draft (chờ chủ repo duyệt)  
+**Ngày cập nhật:** 2026-12-31  
+**v1.2:** mục 18 (tự động theo rủi ro) thắng mọi đoạn cũ nói phải có người duyệt.  
 **Trạng thái:** Bản hợp nhất: spec FINAL (rà soát lần 2) cộng kiến trúc Neon/Sheets bridge, quy trình tạo scene và duyệt hai bước (mục 17). Đủ làm chuẩn để bắt đầu Phase 0. Các giá trị ghi **[GIẢ ĐỊNH]** phải được kiểm chứng bằng eval/backtest trước khi dùng làm quyết định tự động.
 
 > Đây là nguồn chuẩn duy nhất cho schema, scoring, trạng thái và API contract. Module không được tự định nghĩa lại các quy tắc đã nêu ở đây. Bản này thay thế `1.0-draft`, `1.0-revised-draft` và bản `1.0` có mục 15 "Kiến trúc lưu trữ" (lưu ở `docs/archive/`). Thay đổi xem Phụ lục C, F, G, H (1.1.1), I (1.1.2). Với lưu trữ, Sheets bridge, tạo scene và duyệt thì mục 17 là nguồn chuẩn. Các điểm chưa thể khóa vì phụ thuộc dữ liệu thực tế được ghi rõ trong mục 16.
@@ -43,7 +44,7 @@
 - Viết hook/kịch bản, tạo scene (do workflow sáng tạo làm, OQ-02), dựng video hoặc đăng video. SICB chỉ cấp brief và validate scene.
 - Thay thế WF2.5, Knowledge_DB hoặc Review Hub.
 - Scraping TikTok tự động hoặc thu thập bằng cách né giới hạn nền tảng.
-- Tự động duyệt claim sức khỏe rủi ro cao.
+- Tự động duyệt claim rủi ro `high`/`critical` (mục 18).
 - pgvector, Redis, multi-tenant isolation, phân quyền doanh nghiệp.
 - Pillar Balancer, Series Planner, Editorial Calendar nâng cao.
 - Tự động tối ưu trọng số/prompt.
@@ -551,7 +552,7 @@ Tối thiểu:
 - `financial_investment` (dự báo, khuyến nghị, hàm ý lợi nhuận hoặc rủi ro đầu tư)
 - `market_data` (giá, chỉ số, số liệu thị trường, số liệu công bố)
 
-Mỗi claim có `risk_level`: `low | medium | high | critical`. Mức mặc định theo loại **[GIẢ ĐỊNH]**: `scientific_health`, `certificate_compliance`, `legal_regulatory`, `financial_investment` → `high`; `product_composition`, `statistic`, `market_data`, `platform_policy` → `medium`; `experience_testimonial`, `opinion` → `low`. Người duyệt được nâng mức; hạ xuống dưới mặc định phải ghi lý do.
+Mỗi claim có `risk_level`: `low | medium | high | critical`. Mức mặc định theo loại **[GIẢ ĐỊNH]**: `scientific_health`, `certificate_compliance`, `legal_regulatory`, `financial_investment` → `high`; `product_composition`, `statistic`, `market_data`, `platform_policy` → `medium`; `experience_testimonial`, `opinion` → `low`. Người duyệt được nâng mức; hạ xuống dưới mặc định phải ghi lý do. Ngoại lệ tự động duy nhất: `scientific_health` mô tả đúng phạm vi một nghiên cứu (`claim_intent=research_finding`) là `medium` (mục 18.1).
 
 Mỗi channel khai báo `claim_type_policies` trong YAML. Ví dụ `radar`: không đưa khuyến nghị mua/bán cụ thể, bắt buộc disclaimer, `financial_investment` có hàm ý khuyến nghị mặc định `critical`. Nguồn cho `market_data`: dữ liệu công bố chính thức hoặc nhà cung cấp có giấy phép, ghi thời điểm dữ liệu; không dùng bài đăng mạng xã hội làm nguồn số liệu.
 
@@ -563,7 +564,7 @@ Mỗi channel khai báo `claim_type_policies` trong YAML. Ví dụ `radar`: khô
 - Người duyệt tìm nguồn ngoài SICB (PubMed, Knowledge_DB, văn bản chính thức, hồ sơ kiểm nghiệm...) rồi gọi `POST /api/v1/claims/{claim_id}/review` với `actor`, `fact_status`, `policy_status`, `reason` và `evidence[]` (mỗi mục là một bản ghi `claim_evidence`).
 - SICB validate: `supported` cần ≥ 1 evidence `direct`; `limited` cần ≥ 1 evidence `direct` hoặc `partial`; `conflicting` và `rejected` cần `reason`; claim `high`/`critical` cần `actor` có tên (không phải `system`) và `reviewed_at`; claim `critical` chỉ được `supported` khi có ≥ 2 evidence độc lập, nếu không giữ ở `limited`/`unverified` hoặc bị policy chặn.
 - Mọi thay đổi ghi vào `approval_audit_log` (`step=claim_review`, `reason` bắt buộc) và `claim_reviews` (bằng chứng; append-only). Claim quá `valid_until` hoặc có nguồn thay đổi chuyển `verification_status=expired`, quay về `unverified`, và SICB gắn cờ các brief chưa `produced` liên quan để duyệt lại.
-- LLM chỉ trích claim và gợi ý truy vấn; không được tự đặt `fact_status`. Claim thiếu căn cứ không được xuất hiện như khẳng định thực tế.
+- LLM không được tự đặt `fact_status`; ở chế độ tự động, `fact_status` do luật trong code đặt từ kết quả các kiểm tra (mục 18.2). Claim thiếu căn cứ không được xuất hiện như khẳng định thực tế.
 
 **Phase 6:** triển khai retrieval và evidence matching:
 - Y sinh/sức khỏe: PubMed/NCBI E-utilities, Europe PMC, DOI/Crossref và nguồn hướng dẫn chính thức phù hợp.
@@ -673,7 +674,7 @@ draft | needs_evidence | pending_approval | approved → expired (theo expires_a
 Terminal: rejected | measured | expired. Từ `produced` trở đi brief không hết hạn.
 ```
 
-`approved` là duyệt biên tập: kích tạo `render_job` và scene authoring tại workflow sáng tạo (OQ-02), **chưa** cho phép render. Render cần duyệt bước hai và `dispatch-check` (mục 17.3–17.4). Approval là thao tác người dùng; SICB không tự approve trong MVP. SICB kiểm tra lại mọi gate khi transition sang `approved`; giá trị trong Sheets chỉ là yêu cầu, không được tin.
+`approved` là duyệt biên tập: kích tạo `render_job` và scene authoring tại workflow sáng tạo (OQ-02), **chưa** cho phép render. Render cần duyệt bước hai và `dispatch-check` (mục 17.3–17.4). Approval là thao tác người dùng, trừ khi channel bật tự động (mục 18). SICB kiểm tra lại mọi gate khi transition sang `approved`; giá trị trong Sheets chỉ là yêu cầu, không được tin.
 
 ### 10.2. Idempotent Brief identity
 
@@ -818,8 +819,13 @@ Historical video performance không phải ground truth tuyệt đối cho topic
 15. Mỗi cột trên Sheets chỉ do đúng một tác nhân ghi; hàng `PROCESSING`/`SUCCESS` không bị ghi đè; `Event_ID` trùng bị bỏ qua; mất callback được `reconcile` sửa về đúng trạng thái trong Neon.
 16. `production_contract.target_duration_sec` bằng 24 với `review_hub`, 28 với `vua_nam` (đã đối chiếu policy-guard 2026-12-16), và khớp tổng thời lượng scene.
 17. Mỗi channel ánh xạ đúng một target; brief/job có `Pipeline_Target` khác `channel_targets[Channel_ID]` bị từ chối với `CHANNEL_TARGET_MISMATCH`; `policy_guard_sync` ở trạng thái `DRIFT` chặn bật dispatch production (hiện `IN_SYNC` với flowbridge-skills@016b341).
-18. Mọi quyết định duyệt (kể cả yêu cầu bị từ chối) có đúng một dòng `approval_audit_log` với `reason` không rỗng; hệ thống (`actor_source=system`) không thể duyệt; cùng một `request_ref` không ghi hai lần.
+18. Mọi quyết định duyệt (kể cả yêu cầu bị từ chối) có đúng một dòng `approval_audit_log` với `reason` không rỗng; hệ thống (`actor_source=system`) chỉ duyệt được khi có `auto_policy_version`; cùng một `request_ref` không ghi hai lần.
 19. Reconcile: gõ tay `APPROVED` hoặc sửa `Payload_Hash`/`SICB_SCENES` trên Sheets bị ghi lại theo Neon và tạo finding `high`; sự kiện đến muộn không hạ trạng thái cuối; chạy lại không tạo finding trùng (17.6.1).
+20. `auto_approve=false` (mặc định) thì hệ thống không duyệt gì.
+21. Claim `dosage`, `safety`, `treatment`, `health_effect` hoặc thiếu `claim_intent` là `high`, không bao giờ được tự duyệt.
+22. Đoạn trích không khớp bản lưu nguồn, trạng thái rút bài là "chưa biết", model thứ hai bất đồng, hoặc bất kỳ kiểm tra nào lỗi: không tự duyệt.
+23. Câu mạnh hơn bằng chứng được hạ giọng tối đa 2 lần, mỗi lần kiểm lại từ đầu; vẫn không đạt thì thành nháp.
+24. Scene có khẳng định không gắn claim đã đạt thì không được tự duyệt render.
 
 ---
 
@@ -919,7 +925,7 @@ Luồng:
 4. Scene hợp lệ → `Scene_Validation_Status=PASS`; SICB tính `Fact_Verification_Status`, `Policy_Status` từ các claim được tham chiếu, rồi ghi hàng `SICB_OUTBOX` + `SICB_SCENES` vào Sheets (SICB là writer của các cột thuộc SICB).
 5. Scene sai → `FAILED`, trả lý do cụ thể cho producer; không ghi hàng dispatch được.
 
-Quy tắc chống "thêm claim lén": scene có `Stat_Value` bắt buộc có `Claim_IDs`; `Claim_IDs` phải thuộc brief. Phát biểu mới không có claim tương ứng không được SICB tự công nhận; người duyệt render là chốt chặn cuối (17.3).
+Quy tắc chống "thêm claim lén": scene có `Stat_Value` bắt buộc có `Claim_IDs`; `Claim_IDs` phải thuộc brief. Phát biểu mới không có claim tương ứng không được SICB tự công nhận; người duyệt render là chốt chặn cuối (17.3); ở chế độ tự động là bước đối chiếu lời thoại (18.3).
 
 ### 17.3. Quyết định 2 — Duyệt hai bước, chỉ có hiệu lực khi đi qua SICB
 
@@ -933,6 +939,8 @@ Lý do có bước 2: voiceover và on-screen text mới là nội dung sẽ xu�
 **Cơ chế:** người duyệt có thể dùng Sheets, nhưng cột `Reviewer_Action` (tab `SICB_REVIEW_BRIEFS`, `SICB_REVIEW_CLAIMS`, `SICB_OUTBOX`) chỉ là **yêu cầu**. n8n đọc yêu cầu rồi gọi SICB API (`/briefs/{id}/transition`, `/claims/{id}/review`, `/render-jobs/{id}/approve`). SICB xác thực lại mọi gate, ghi quyết định vào Neon (kèm `actor`, `reason`) rồi ghi kết quả vào cột `SICB_Result`/`Human_Approval` do SICB sở hữu. Cột `Human_Approval`, `Approved_By`, `Approved_At`, `Approval_Signature` là protected range: chỉ service account sửa. Nếu ai đó gõ tay `APPROVED`, adapter vẫn bị chặn ở `dispatch-check`.
 
 Danh tính người duyệt: `actor` phải thuộc danh sách reviewer cấu hình theo channel (OQ-06). Nếu Sheets không cho biết ai sửa ô, dùng reviewer mặc định theo channel và Sheets version history làm phụ chứng; ghi rõ giới hạn này trong runbook.
+
+Khi channel bật tự động, hai bước duyệt vẫn tồn tại nhưng do luật ở mục 18 thực hiện; `dispatch-check` không đổi.
 
 ### 17.4. Dispatch gate và ánh xạ trạng thái
 
@@ -1032,6 +1040,32 @@ Nguyên tắc: (a) SICB chỉ ghi ô thuộc cột `sicb` (17.5); ô của adapt
 Sheet ID production, service account và protected range: OQ-04. Radar v3.5 hiện tự chọn tin và tự sinh scene nên chồng chức năng với SICB; thay hay chạy song song là OQ-17 (hai đường cùng ghi `PRODUCTION_WIDE` dễ lệch, không bật cả hai cho cùng một kênh khi chưa chốt).
 
 Giữ WF A, Flow Bridge, credit logic, retry, compose scripts, GWR, Drive upload và post queue. Tích hợp adapter vào/ra trong workflow hiện tại trước, chưa tách workflow. Adapter upsert theo `Video_ID`, không ghi đè hàng `PROCESSING`/`SUCCESS`. Selector hiện hữu phải mang lineage xuyên suốt; `OnScreen_Text` của Review Hub cần đọc từ cột sheet thay vì hardcode rỗng. Không sửa JSON workflow render nếu chưa được yêu cầu rõ.
+
+---
+
+## 18. Tự động theo rủi ro (v1.2)
+
+Áp dụng theo channel bằng cấu hình `auto_approve` (mặc định `false`). Chỉ bật sau khi chạy song song trên bộ claim đã được người kiểm; ngưỡng đạt chưa chốt.
+
+### 18.1. `claim_intent` và mức rủi ro
+| `claim_intent` | Ví dụ | `risk_level` |
+|---|---|---|
+| `research_finding` | "Ở chuột, cordycepin làm giảm chỉ số viêm" | `medium` |
+| `health_effect` (mặc định) | "Đông trùng hạ thảo giúp chống viêm" | `high` |
+| `treatment`, `dosage`, `safety` | chữa/phòng bệnh, liều, an toàn | `high` |
+
+`research_finding` phải nêu trong chính câu đó đối tượng (người, loài vật hoặc tế bào), chất hoặc chế phẩm, và không suy rộng sang người hay sản phẩm. Không xác định chắc được thì dùng `health_effect`.
+
+### 18.2. Ba làn
+1. **Tự qua:** claim `low`/`medium`; có evidence `direct`; code khớp được đoạn trích với bản lưu nguồn; kiểm tra rút bài sạch; model thứ hai đồng ý. Đặt `fact_status=supported`.
+2. **Tự hạ giọng:** câu mạnh hơn bằng chứng thì viết lại đúng phạm vi, tạo claim mới và kiểm lại từ đầu, tối đa 2 lần. Thiếu bằng chứng thì tìm thêm trước.
+3. **Nháp:** claim `high`/`critical`, nguồn mâu thuẫn, hoặc còn lại. Brief giữ `pending_approval` cho người xem sau.
+
+### 18.3. Đối chiếu lời thoại
+Trước khi tự duyệt render, mọi khẳng định trong voiceover và on-screen text phải khớp một claim đã đạt, không mạnh hơn claim đó. Lỗi hoặc không chắc thì không duyệt.
+
+### 18.4. Audit và giám sát
+Quyết định tự động ghi `actor=system`, `actor_source=system`, `auto_policy_version`, `reason`. Chủ repo xem ngẫu nhiên 3 video tự qua mỗi tuần **[GIẢ ĐỊNH]**; một lỗi nặng thì đặt `auto_approve=false`.
 
 ---
 
@@ -1225,6 +1259,8 @@ CREATE TABLE IF NOT EXISTS claims (
   angle_id text REFERENCES angles(angle_id),
   text text NOT NULL,
   claim_type text NOT NULL,
+  claim_intent text NOT NULL DEFAULT 'health_effect'
+    CHECK (claim_intent IN ('research_finding','health_effect','treatment','dosage','safety')),
   risk_level text NOT NULL DEFAULT 'medium',
   fact_status text NOT NULL DEFAULT 'unverified',
   verification_status text NOT NULL DEFAULT 'auto_extracted',
@@ -1284,6 +1320,7 @@ CREATE TABLE IF NOT EXISTS approval_audit_log (
   denial_codes jsonb NOT NULL DEFAULT '[]'::jsonb,
   payload_hash text,
   approval_signature text,
+  auto_policy_version text,
   request_ref text,                     -- vd 'SICB_REVIEW_BRIEFS!R12' hoặc id execution n8n; chống ghi trùng cùng một yêu cầu
   at timestamptz NOT NULL DEFAULT now(),
   CHECK (entity_type IN ('brief','claim','render_job')),
@@ -1294,8 +1331,8 @@ CREATE TABLE IF NOT EXISTS approval_audit_log (
   CHECK (actor_source IN ('api','sheets_request','system')),
   CHECK (length(btrim(reason)) > 0),
   CHECK (outcome <> 'denied' OR jsonb_array_length(denial_codes) > 0),
-  -- hệ thống chỉ được chuyển trạng thái/hết hạn, không bao giờ duyệt (không tự approve)
-  CHECK (actor_source <> 'system' OR action IN ('transition','expire')),
+  -- hệ thống chỉ duyệt khi có phiên bản luật tự động (mục 18)
+  CHECK (actor_source <> 'system' OR action IN ('transition','expire') OR auto_policy_version IS NOT NULL),
   CHECK (actor <> 'system' OR actor_source = 'system'),
   CHECK (action <> 'approve_render' OR outcome <> 'accepted'
          OR (payload_hash IS NOT NULL AND approval_signature IS NOT NULL))
@@ -1716,6 +1753,7 @@ class Claim(StrictModel):
     claim_id: str
     text: str
     claim_type: ClaimType
+    claim_intent: Literal['research_finding','health_effect','treatment','dosage','safety'] = 'health_effect'
     risk_level: RiskLevel
     fact_status: FactStatus = 'unverified'
     verification_status: VerificationStatus = 'auto_extracted'
@@ -2086,3 +2124,7 @@ Các ràng buộc cần test thêm ở tầng service (không biểu diễn đư
 4. **Công cụ:** `tools/export_policy_guard_snapshot.py` tạo snapshot từ bản checkout flowbridge-skills; snapshot lưu ở `contracts/policy-guard-snapshots/`; `policy_guard_sync.status = IN_SYNC`.
 5. Hồ sơ `conam_review` và `healing_podcast` có trong policy-guard nhưng ngoài phạm vi SICB (`out_of_scope_profiles`).
 
+## Phụ lục J — Nhật ký thay đổi v1.2 so với v1.1.2
+1. Thêm mục 18 (tự động theo rủi ro), `claim_intent`, `auto_policy_version`; test 20–24.
+2. Sửa 0.3, 9.3, 9.4, 10.1, 17.2, 17.3, test 18. Mặc định `auto_approve=false`.
+3. Chưa đưa vào: bảng bằng chứng, bài web, evergreen/trend.

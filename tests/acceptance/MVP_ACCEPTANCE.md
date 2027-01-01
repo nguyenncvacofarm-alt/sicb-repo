@@ -25,7 +25,8 @@
 - [ ] SICB never authors scenes; it accepts scenes from any authorized producer and rejects scenes that violate the target template with a specific reason.
 - [ ] Each channel maps to exactly one target; a brief or job whose `Pipeline_Target` differs from `channel_targets[Channel_ID]` is denied with `CHANNEL_TARGET_MISMATCH`.
 - [ ] `policy_guard_sync` is not `DRIFT` before production dispatch is enabled.
-- [ ] Every approval decision, including denied requests, is in `approval_audit_log` with a non-empty reason; `actor_source=system` can never approve.
+- [ ] Every approval decision, including denied requests, is in `approval_audit_log` with a non-empty reason; `actor_source=system` can approve only with `auto_policy_version`.
+- [ ] Automation is off by default; high-risk claims, failed or unknown checks, and unmatched narration never auto-approve (spec section 18).
 - [ ] Reconciliation repairs a lost renderer callback, ignores duplicate/late events, and rewrites hand-edited SICB-owned cells and `SICB_SCENES` from Neon (spec 17.6.1).
 - [ ] Scenes may only reference claims that belong to the approved brief; a scene with `Stat_Value` must carry `Claim_IDs`.
 - [ ] Brief approval and render approval are separate; render cannot be dispatched on brief approval alone.

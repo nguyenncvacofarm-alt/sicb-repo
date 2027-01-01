@@ -46,3 +46,8 @@
 ## ADR-008 — Reconciliation ba chiều (2026-12-15)
 **Quyết định:** worker đối soát so ba nguồn: Neon, Sheets bridge, bằng chứng renderer (hàng `PRODUCTION_WIDE` + Drive). Mỗi lệch thành một `reconciliation_findings` kèm hành động sửa theo bảng quy tắc ở mục 17.6.1. Quan sát từ renderer được nhập vào Neon khi hợp lệ và đơn điệu; sau đó Neon thắng cho phần SICB sở hữu. Bên ngoài không bao giờ ghi đè approval/gate.
 **Lý do:** v1.1.0 chỉ mô tả bằng văn xuôi; thiếu quy tắc xử lý callback mất, ô bị sửa tay, sự kiện trùng/đến muộn.
+
+## ADR-009 — Tự động theo rủi ro (2026-12-30), thay phần "người duyệt" của ADR-002
+**Quyết định:** hai bước duyệt giữ nguyên nhưng channel bật `auto_approve` thì luật trong code duyệt; rủi ro cao thành nháp (spec mục 18).
+**Lý do:** chủ repo cần tự động đến video, không duyệt từng mục.
+**Giới hạn:** đoạn trích thật không bảo đảm hiểu đúng nghiên cứu; hai model có thể cùng sai.
